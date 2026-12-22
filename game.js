@@ -59,6 +59,7 @@
   let onlinePollTimer = null;
   let onlinePolling = false;
   let pendingKeyGuideStart = null;
+  let localPlayerCount = 2;
   const onlineActionSequences = { attack: 0, skill: 0, defense: 0, parry: 0 };
 
   weapons.forEach((weapon, index) => {
@@ -691,7 +692,14 @@
       }
     };
     document.getElementById("key-guide-mode").textContent =
-      mode === "ai" ? "AI DUEL" : mode === "local" ? "LOCAL 3P DUEL" : "ONLINE PIN DUEL";
+      mode === "ai" ? "AI DUEL" : mode === "local" ? "LOCAL DUEL" : "ONLINE PIN DUEL";
+    const playerCountChoice = document.getElementById("local-player-count");
+    playerCountChoice.hidden = mode !== "local";
+    const startButton = document.getElementById("key-guide-start");
+    startButton.disabled = mode === "local";
+    if (mode === "local") {
+      document.querySelectorAll("[data-player-count]").forEach(option => option.classList.remove("active"));
+    }
 
     const grid = document.getElementById("key-guide-grid");
     grid.replaceChildren();
@@ -704,11 +712,7 @@
         grid.append(makeKeyGuidePlayer("NOVA-2 · AI", "p3", [], true));
       }
     } else if (mode === "local") {
-      grid.append(
-        makeKeyGuidePlayer("P1 · PLAYER", "p1", ["WASD", "SPACE", "G", "3", "4"]),
-        makeKeyGuidePlayer("P2 · PLAYER", "p2", ["IJKL", "O", "P", "—", "7"]),
-        makeKeyGuidePlayer("P3 · PLAYER", "p3", ["ARROWS", "ENTER", "R SHIFT", "DELETE", "END"])
-      );
+      updateLocalKeyGuide();
     } else {
       const selfName = role === "guest" ? "P2 · YOU" : "P1 · HOST";
       const peerName = role === "guest" ? "P1 · HOST" : "P2 · PEER";
@@ -763,6 +767,30 @@
     });
     return card;
   }
+
+  function updateLocalKeyGuide() {
+    const grid = document.getElementById("key-guide-grid");
+    grid.className = "key-guide-grid";
+    grid.replaceChildren(
+      makeKeyGuidePlayer("P1 · PLAYER", "p1", ["WASD", "SPACE", "G", "3", "4"]),
+      makeKeyGuidePlayer("P2 · PLAYER", "p2", ["IJKL", "O", "P", "—", "7"])
+    );
+    if (localPlayerCount === 3) {
+      grid.append(makeKeyGuidePlayer("P3 · PLAYER", "p3", ["ARROWS", "ENTER", "R SHIFT", "DELETE", "END"]));
+    }
+  }
+
+  document.querySelectorAll("[data-player-count]").forEach(button => {
+    button.addEventListener("click", () => {
+      localPlayerCount = Number(button.dataset.playerCount);
+      document.querySelectorAll("[data-player-count]").forEach(option => {
+        option.classList.toggle("active", Number(option.dataset.playerCount) === localPlayerCount);
+      });
+      updateLocalKeyGuide();
+      document.getElementById("key-guide-start").disabled = false;
+      document.getElementById("key-guide-mode").textContent = `LOCAL ${localPlayerCount}P DUEL`;
+    });
+  });
 
   function startFromKeyGuide() {
     const start = pendingKeyGuideStart;
@@ -897,14 +925,15 @@
     cancelAnimationFrame(gameFrame);
     intro.hidden = true;
     gameScreen.hidden = false;
-    document.getElementById("match-mode").textContent = mode === "ai" ? "AI DUEL" : mode === "online" ? "ONLINE PIN DUEL" : "LOCAL FFA 3P DUEL";
+    document.getElementById("match-mode").textContent =
+      mode === "ai" ? "AI DUEL" : mode === "online" ? "ONLINE PIN DUEL" : `LOCAL FFA ${localPlayerCount}P DUEL`;
     document.getElementById("net-status").textContent = mode === "online" ? (onlineRole === "host" ? "WAITING FOR PEER" : "CONNECTING") : "BEST OF ONE";
     document.getElementById("p2-title").textContent = mode === "ai" ? "NOVA-1 · AI" : mode === "online" && onlineRole === "guest" ? "YOU · P2" : "PLAYER 2";
     document.getElementById("p1-weapon-name").textContent = weapons[Number(weaponOne.value)].label;
     document.getElementById("p2-weapon-name").textContent = weapons[Number(weaponTwo.value)].label;
     document.getElementById("p3-title").textContent = mode === "ai" ? "NOVA-2 · AI" : "PLAYER 3";
     document.getElementById("p3-weapon-name").textContent = weapons[Number(weaponThree.value)].label;
-    const hasThirdPlayer = mode === "local" || (mode === "ai" && difficultySelect.value === "nuclear");
+    const hasThirdPlayer = (mode === "local" && localPlayerCount === 3) || (mode === "ai" && difficultySelect.value === "nuclear");
     document.getElementById("p3-hud").hidden = !hasThirdPlayer;
     document.getElementById("round-overlay").hidden = true;
     document.getElementById("xp-earned").hidden = true;
@@ -912,7 +941,8 @@
     document.getElementById("result-menu").textContent = mode === "online" ? "방 나가기" : "메뉴로 돌아가기";
     document.getElementById("online-waiting").hidden = mode !== "online" || onlineRole !== "guest";
     controlsRow.innerHTML = mode === "online" ? onlineControlsMarkup(onlineRole) :
-      mode === "ai" ? singlePlayerControlsMarkup(difficultySelect.value === "nuclear") : localThreePlayerControlsMarkup();
+      mode === "ai" ? singlePlayerControlsMarkup(difficultySelect.value === "nuclear") :
+      localPlayerCount === 3 ? localThreePlayerControlsMarkup() : localTwoPlayerControlsMarkup();
     resizeArena();
     const selectedDifficulty = difficulties[difficultySelect.value] || difficulties.normal;
     game = {
@@ -921,11 +951,19 @@
       players: [
         makePlayer(1, arenaWidth * 0.2, arenaHeight * 0.5, Number(weaponOne.value)),
         makePlayer(2, arenaWidth * 0.77, arenaHeight * 0.34, Number(weaponTwo.value), mode === "ai"),
-        ...(mode === "local" || (mode === "ai" && difficultySelect.value === "nuclear")
+        ...((mode === "local" && localPlayerCount === 3) || (mode === "ai" && difficultySelect.value === "nuclear")
           ? [makePlayer(3, arenaWidth * 0.77, arenaHeight * 0.68, Number(weaponThree.value), mode === "ai")]
           : [])
       ],
-      obstacles: mode === "ai" && difficultySelect.value === "nuclear"
+      obstacles: mode === "local"
+        ? [
+            { x: 0.47, y: 0.38, w: 0.06, h: 0.24 },
+            { x: 0.12, y: 0.22, w: 0.14, h: 0.035 },
+            { x: 0.74, y: 0.22, w: 0.14, h: 0.035 },
+            { x: 0.12, y: 0.72, w: 0.14, h: 0.035 },
+            { x: 0.74, y: 0.72, w: 0.14, h: 0.035 }
+          ]
+        : mode === "ai" && difficultySelect.value === "nuclear"
         ? [
             { x: 0.34, y: 0.28, w: 0.018, h: 0.27 },
             { x: 0.66, y: 0.45, w: 0.018, h: 0.27 },
@@ -978,6 +1016,10 @@
 
   function localThreePlayerControlsMarkup() {
     return `${localControlsMarkup}<div class="control-group"><span class="control-player"><i class="p3-dot"></i>PLAYER 3</span><span class="keycap">↑</span><span class="keycap">←</span><span class="keycap">↓</span><span class="keycap">→</span><span class="control-caption">이동</span><span class="keycap key-action">ENTER</span><span class="control-caption">공격</span><span class="keycap key-skill">R SHIFT</span><span class="control-caption">대시</span><span class="keycap">DEL</span><span class="control-caption">피해 -50%</span><span class="keycap">END</span><span class="control-caption">패링</span></div>`;
+  }
+
+  function localTwoPlayerControlsMarkup() {
+    return `<div class="control-group"><span class="control-player"><i class="p1-key-dot"></i>PLAYER 1</span><span class="keycap">W</span><span class="keycap">A</span><span class="keycap">S</span><span class="keycap">D</span><span class="control-caption">이동</span><span class="keycap key-action keycap-space">SPACE</span><span class="control-caption">공격</span><span class="keycap key-skill">G</span><span class="control-caption">대시</span><span class="keycap">3</span><span class="control-caption">피해 -50%</span><span class="keycap">4</span><span class="control-caption">패링</span></div><div class="control-group"><span class="control-player"><i class="p2-key-dot"></i>PLAYER 2</span><span class="keycap">I</span><span class="keycap">J</span><span class="keycap">K</span><span class="keycap">L</span><span class="control-caption">이동</span><span class="keycap key-action">O</span><span class="control-caption">공격</span><span class="keycap key-skill">P</span><span class="control-caption">대시</span><span class="keycap">7</span><span class="control-caption">패링</span></div>`;
   }
 
   document.getElementById("back-button").addEventListener("click", backToMenu);

@@ -69,6 +69,11 @@ button { color: inherit; }
 .key-guide-kicker { color: #70d9b3; font: 8px var(--mono); letter-spacing: 1.5px; }
 .key-guide-header h2 { margin: 5px 0 0; font-size: 23px; }
 .key-guide-mode { color: #a6a9bd; font: 9px var(--mono); letter-spacing: 1px; }
+.local-player-count { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: -4px 0 14px; }
+.local-player-count[hidden] { display: none; }
+.local-player-count > span { grid-column: 1 / -1; color: #a7aabd; font-size: 10px; }
+.local-player-count button { min-height: 40px; border: 1px solid rgba(255, 109, 158, .32); background: rgba(255, 109, 158, .06); color: #ffc1d3; cursor: pointer; }
+.local-player-count button.active { border-color: var(--pink); background: rgba(255, 109, 158, .16); color: #fff0f5; }
 .key-guide-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 .key-guide-grid.two-player { grid-template-columns: repeat(2, 1fr); }
 .key-guide-player { min-height: 180px; padding: 14px; border: 1px solid rgba(174, 178, 212, .16); background: rgba(12, 16, 34, .72); }
@@ -88,6 +93,7 @@ button { color: inherit; }
 .key-guide-action { display: inline-flex; align-items: center; gap: 8px; }
 .key-guide-start { width: 100%; min-height: 48px; margin-top: 14px; border: 1px solid rgba(102, 241, 223, .48); background: rgba(102, 241, 223, .11); color: var(--cyan); font-size: 12px; font-weight: 700; cursor: pointer; }
 .key-guide-start:hover { background: rgba(102, 241, 223, .18); }
+.key-guide-start:disabled { opacity: .45; cursor: not-allowed; }
 .key-guide-start span { margin-left: 6px; }
 .shop-toggle { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 6px 9px; border: 1px solid rgba(245, 212, 119, .25); background: rgba(245, 212, 119, .06); color: #f5d477; font: 10px var(--mono); cursor: pointer; }
 .shop-toggle:hover { border-color: rgba(245, 212, 119, .65); background: rgba(245, 212, 119, .12); }
