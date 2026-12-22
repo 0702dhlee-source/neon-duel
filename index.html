@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090d1c">
+  <title>NEON DUEL — 별빛 아래 결투</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="NEON DUEL 홈">
+        <span class="brand-mark">N<span>✳</span></span>
+        <span class="brand-name">NEON<span>DUEL</span></span>
+      </a>
+      <div class="top-status"><span class="status-dot"></span> AI ARENA <span class="status-divider">/</span> 시즌 01</div>
+      <div class="top-actions">
+        <button class="account-toggle" id="account-toggle" type="button" title="계정"><span>◉</span><span id="account-button-label">로그인</span></button>
+        <button class="shop-toggle" id="shop-toggle" type="button" aria-label="상점 열기" title="상점"><span class="shop-bag">◆</span><span id="shop-star-count">0</span></button>
+        <button class="sound-toggle" id="sound-toggle" aria-label="효과음 켜기 또는 끄기" title="사운드">♫ <span id="sound-label">SOUND OFF</span></button>
+      </div>
+    </header>
+
+    <div class="account-modal" id="account-modal" hidden>
+      <button class="account-backdrop" id="account-backdrop" type="button" aria-label="계정 창 닫기"></button>
+      <section class="account-panel" role="dialog" aria-modal="true" aria-labelledby="account-title">
+        <div class="account-header">
+          <div><span class="account-kicker">CLOUD SAVE · LOCAL SERVER</span><h2 id="account-title">플레이어 계정</h2></div>
+          <button class="account-close" id="account-close" type="button" aria-label="계정 창 닫기">×</button>
+        </div>
+        <div class="account-tabs">
+          <button id="account-tab-login" type="button" class="active">PIN 로그인</button>
+          <button id="account-tab-create" type="button">새 계정 만들기</button>
+        </div>
+        <form id="account-login-form" class="account-form">
+          <label>계정 PIN 입력
+            <input id="account-login-pin" type="text" maxlength="8" autocomplete="off" spellcheck="false" placeholder="8자리 PIN">
+          </label>
+          <button type="submit">로그인하고 기록 불러오기</button>
+        </form>
+        <form id="account-create-form" class="account-form" hidden>
+          <label>계정 이름
+            <input id="account-create-label" type="text" maxlength="24" autocomplete="nickname" placeholder="예: 별빛유저">
+          </label>
+          <button type="submit">새 PIN 만들기</button>
+        </form>
+        <div class="account-created" id="account-created" hidden>
+          <span>새 계정 PIN</span>
+          <strong id="account-created-pin"></strong>
+          <small>이 PIN을 꼭 보관하세요. 다른 기기나 캐시 삭제 후에도 로그인할 수 있습니다.</small>
+        </div>
+        <div class="account-saved-list">
+          <span>이 브라우저에 저장된 계정</span>
+          <div id="account-list"></div>
+        </div>
+        <div class="account-status" id="account-status" role="status"></div>
+        <button class="account-logout" id="account-logout" type="button" hidden>로그아웃</button>
+      </section>
+    </div>
+
+    <div class="key-guide-modal" id="key-guide-modal" hidden>
+      <button class="key-guide-backdrop" id="key-guide-backdrop" type="button" aria-label="대전 시작"></button>
+      <section class="key-guide-panel" role="dialog" aria-modal="true" aria-labelledby="key-guide-title">
+        <div class="key-guide-header">
+          <div><span class="key-guide-kicker">QUICK START</span><h2 id="key-guide-title">키 조작 확인</h2></div>
+          <span class="key-guide-mode" id="key-guide-mode">AI DUEL</span>
+        </div>
+        <div class="key-guide-grid" id="key-guide-grid"></div>
+        <button class="key-guide-start" id="key-guide-start" type="button">클릭해서 대전 시작 <span>↗</span></button>
+      </section>
+    </div>
+
+    <div class="shop-modal" id="shop-modal" hidden>
+      <button class="shop-backdrop" id="shop-backdrop" type="button" aria-label="상점 닫기"></button>
+      <section class="shop-panel" role="dialog" aria-modal="true" aria-labelledby="shop-title">
+        <div class="shop-header">
+          <div><span class="shop-kicker">STAR ARMORY</span><h2 id="shop-title">별 상점</h2></div>
+          <button class="shop-close" id="shop-close" type="button" aria-label="상점 닫기">×</button>
+        </div>
+        <div class="shop-balance"><span>보유 별</span><strong><span>★</span> <b id="available-stars">0</b></strong></div>
+        <div class="shop-item">
+          <div class="shop-item-icon">◆</div>
+          <div class="shop-item-info">
+            <strong>기본 갑옷</strong>
+            <span>받는 피해 -5% · 내구도 400</span>
+            <div class="durability-track"><div class="durability-fill" id="armor-durability-fill"></div></div>
+            <small id="armor-durability">내구도 400 / 400</small>
+          </div>
+          <button id="buy-armor" type="button"><span>★</span> 별 1개 구매</button>
+        </div>
+      </section>
+    </div>
+
+    <section class="intro-screen" id="intro-screen">
+      <canvas class="sky-canvas" id="sky-canvas" aria-hidden="true"></canvas>
+      <div class="sky-shade"></div>
+      <div class="intro-content">
+        <div class="eyebrow"><span class="eyebrow-line"></span> ONLY YOUR SKILL MATTERS <span class="eyebrow-line"></span></div>
+        <h1>별빛 아래,<br><span>실력으로</span> 승부하라.</h1>
+        <p class="intro-copy">운도, 과금도 없는 순수 1:1 아레나.<br>오직 당신의 판단과 컨트롤만이 승리를 만듭니다.</p>
+        <div class="ai-settings">
+          <label for="ai-difficulty"><span class="settings-label">AI 난이도</span>
+            <select id="ai-difficulty" aria-label="AI 난이도">
+              <option value="easy">쉬움 · 승리 보상 100 XP</option>
+              <option value="normal" selected>중급 · 승리 보상 150 XP</option>
+              <option value="hard">어려움 · 승리 보상 200 XP</option>
+              <option value="nuclear">핵 · AI 2명 · 승리 보상 300 XP</option>
+            </select>
+            <span class="select-chevron">⌄</span>
+          </label>
+          <span class="difficulty-hint" id="difficulty-hint">균형 잡힌 반응과 속도 · AI 승리 시 150 XP</span>
+        </div>
+        <div class="mode-cards">
+          <button class="mode-card mode-ai" data-mode="ai">
+            <span class="mode-icon">◎</span>
+            <span class="mode-label">AI 대전 <span class="mode-arrow">↗</span></span>
+            <span class="mode-description">AI를 상대로 실력을 시험해 보세요</span>
+            <span class="mode-tag">1 PLAYER</span>
+          </button>
+          <button class="mode-card mode-local" data-mode="local">
+            <span class="mode-icon">⌘</span>
+            <span class="mode-label">2인 대전 <span class="mode-arrow">↗</span></span>
+            <span class="mode-description">한 화면에서 친구와 3인 난투를 즐기세요</span>
+            <span class="mode-tag">LOCAL FREE-FOR-ALL · 3 PLAYERS</span>
+          </button>
+          <button class="mode-card mode-online" data-mode="online" hidden>
+            <span class="mode-icon">↗</span>
+            <span class="mode-label">온라인 PIN 대전 <span class="mode-arrow">↗</span></span>
+            <span class="mode-description">방 PIN을 공유해 다른 기기의 친구와 대전</span>
+            <span class="mode-tag">ONLINE · WASD / SPACE / G</span>
+          </button>
+        </div>
+        <div class="online-panel" id="online-panel" hidden>
+          <div class="setup-heading"><span>02</span> 온라인 방 만들기 또는 참여하기</div>
+          <p>먼저 서버 PC에서 <code>python server.py</code>를 실행하세요. 외부 접속에는 공유기 TCP 8765 포트 전달이 필요하며, 서버를 끄면 방도 종료됩니다.</p>
+          <div class="online-actions">
+            <button class="online-primary" id="room-create">방 만들기 <span>PIN 생성</span></button>
+            <label class="pin-entry"><span>PIN</span><input id="room-pin" type="text" inputmode="text" maxlength="6" autocomplete="off" placeholder="6자리 PIN" aria-label="방 PIN"><button id="room-join">참여</button></label>
+          </div>
+          <div class="room-details" id="room-details" hidden>
+            <div class="room-pin-label">친구에게 이 PIN을 공유하세요</div>
+            <div class="room-code" id="room-code"></div>
+            <div class="room-address" id="room-address"></div>
+            <div class="room-status" id="room-status" role="status">친구 접속을 기다리는 중...</div>
+            <button class="online-primary host-start" id="host-start" disabled>대전 시작</button>
+          </div>
+          <button class="online-back" id="online-back">← 모드 선택으로</button>
+        </div>
+        <div class="weapon-setup">
+          <div class="setup-heading"><span>01</span> 무기를 선택하세요 <span class="setup-note">각자 다른 무기도 선택 가능</span></div>
+          <div class="weapon-picks">
+            <label class="weapon-select-wrap"><span class="player-dot p1-dot"></span><span class="weapon-player">P1</span>
+              <select id="weapon-p1" aria-label="플레이어 1 무기"></select><span class="select-chevron">⌄</span>
+            </label>
+            <label class="weapon-select-wrap"><span class="player-dot p2-dot"></span><span class="weapon-player">P2</span>
+              <select id="weapon-p2" aria-label="플레이어 2 무기"></select><span class="select-chevron">⌄</span>
+            </label>
+            <label class="weapon-select-wrap"><span class="player-dot p3-dot"></span><span class="weapon-player">P3</span>
+              <select id="weapon-p3" aria-label="플레이어 3 무기"></select><span class="select-chevron">⌄</span>
+            </label>
+          </div>
+          <div class="weapon-summary" id="weapon-summary"></div>
+        </div>
+        <div class="intro-foot"><span>↘</span> 10 UNIQUE WEAPONS <i></i> NO PAY-TO-WIN <i></i> PURE SKILL</div>
+      </div>
+      <aside class="progress-panel" aria-label="플레이 기록">
+        <div class="progress-heading"><span>PLAYER RECORD</span><span class="save-indicator" id="save-status">자동 저장</span></div>
+        <div class="rank-line"><span class="rank-stars" id="rank-stars">☆☆☆</span><span class="rank-name" id="rank-name">별을 향해</span></div>
+        <div class="xp-total"><strong id="xp-total">0</strong><span> XP</span></div>
+        <div class="xp-track"><div class="xp-fill" id="xp-fill"></div></div>
+        <div class="xp-next" id="xp-next">다음 별까지 1,000 XP</div>
+        <div class="record-stats"><span>총 대전 <strong id="matches-total">0</strong></span><span>승리 횟수 <strong id="wins-total">0</strong></span><span>패배 횟수 <strong id="losses-total">0</strong></span></div>
+        <details class="match-history">
+          <summary>대전 기록 <span id="history-count">0</span></summary>
+          <ol id="history-list"></ol>
+        </details>
+      </aside>
+      <div class="meteor-label"><span>✦</span> PERSEID METEOR SHOWER <span>— 02:17 AM</span></div>
+    </section>
+
+    <section class="game-screen" id="game-screen" hidden>
+      <div class="game-top">
+        <button class="back-button" id="back-button">← <span>메뉴</span></button>
+        <div class="match-label"><span class="live-dot"></span><span id="match-mode">AI DUEL</span><span class="match-separator">/</span><span id="net-status">BEST OF ONE</span></div>
+        <button class="sound-toggle game-sound" id="sound-toggle-game" aria-label="효과음 켜기 또는 끄기">♫ <span>SOUND OFF</span></button>
+      </div>
+      <div class="arena-frame">
+        <div class="fighter-hud hud-left">
+          <div class="fighter-name"><span class="player-dot p1-dot"></span> PLAYER 1 <span class="fighter-weapon" id="p1-weapon-name"></span></div>
+          <div class="health-track"><div class="health-fill p1-health" id="p1-health"></div></div>
+          <div class="health-meta"><span id="p1-health-text">200</span><span>HP</span><span class="cooldown-label" id="p1-cooldown">DASH READY</span></div>
+        </div>
+        <div class="round-clock" id="round-clock"><span>60</span><small>SEC</small></div>
+        <div class="fighter-hud hud-right">
+          <div class="fighter-name"><span class="player-dot p2-dot"></span> <span id="p2-title">PLAYER 2</span> <span class="fighter-weapon" id="p2-weapon-name"></span></div>
+          <div class="health-track"><div class="health-fill p2-health" id="p2-health"></div></div>
+          <div class="health-meta"><span id="p2-health-text">200</span><span>HP</span><span class="cooldown-label" id="p2-cooldown">DASH READY</span></div>
+        </div>
+        <div class="fighter-hud hud-third" id="p3-hud" hidden>
+          <div class="fighter-name"><span class="player-dot p3-dot"></span> <span id="p3-title">PLAYER 3</span> <span class="fighter-weapon" id="p3-weapon-name"></span></div>
+          <div class="health-track"><div class="health-fill p3-health" id="p3-health"></div></div>
+          <div class="health-meta"><span id="p3-health-text">200</span><span>HP</span><span class="cooldown-label" id="p3-cooldown">DASH READY</span></div>
+        </div>
+        <canvas id="arena" aria-label="플레이어가 전투하는 아레나"></canvas>
+        <div class="online-waiting" id="online-waiting" hidden>호스트가 대전을 시작하기를 기다리는 중<span>· · ·</span></div>
+        <div class="round-overlay" id="round-overlay" hidden>
+          <div class="result-kicker" id="result-kicker">MATCH COMPLETE</div>
+          <div class="result-title" id="result-title">PLAYER 1 WINS</div>
+          <div class="result-copy" id="result-copy">완벽한 승리! 실력이 빛났어요.</div>
+          <div class="xp-earned" id="xp-earned" hidden></div>
+          <button class="play-again" id="play-again">다시 대전하기 <span>↗</span></button>
+          <button class="result-menu" id="result-menu">메뉴로 돌아가기</button>
+        </div>
+      </div>
+      <div class="controls-row">
+        <div class="control-group"><span class="control-player"><i class="p1-key-dot"></i> PLAYER 1</span><span class="keycap">W</span><span class="keycap">A</span><span class="keycap">S</span><span class="keycap">D</span><span class="control-caption">이동</span><span class="keycap key-action keycap-space">SPACE</span><span class="control-caption">공격</span><span class="keycap key-skill">G</span><span class="control-caption">대시</span><span class="keycap">3</span><span class="control-caption">피해 -50%</span><span class="keycap">4</span><span class="control-caption">패링</span></div>
+        <div class="controls-divider"></div>
+        <div class="control-group"><span class="control-player"><i class="p2-key-dot"></i> PLAYER 2</span><span class="keycap">I</span><span class="keycap">J</span><span class="keycap">K</span><span class="keycap">L</span><span class="control-caption">이동</span><span class="keycap key-action">O</span><span class="control-caption">공격</span><span class="keycap key-skill">P</span><span class="control-caption">대시</span><span class="keycap">7</span><span class="control-caption">패링</span></div>
+      </div>
+      <div class="game-tip"><span>✦</span> 공격 타이밍과 거리 조절이 승리의 열쇠입니다. 대시는 공격을 피하고 거리를 좁힐 때 사용하세요.</div>
+    </section>
+    <footer class="site-footer"><span>NEON DUEL <span class="footer-dot">✳</span> 2025</span><span>MADE FOR THE LOVE OF THE GAME</span></footer>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>
